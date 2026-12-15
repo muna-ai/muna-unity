@@ -47,7 +47,7 @@ namespace Muna.Editor.Build {
                     tags = embed.tags
                 })
                 .ToArray();
-            var customEmbeds = types
+            var properties = types
                 .SelectMany(type => { // thanks Jamie!
                     try {
                         return type.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
@@ -60,19 +60,21 @@ namespace Muna.Editor.Build {
                 .Where(property =>
                     Attribute.IsDefined(property, typeof(EmbedAttribute)) &&
                     property.PropertyType == typeof(MunaClient)
-                )
-                .Select(property  => {
-                    var attribute = property.GetCustomAttribute<EmbedAttribute>();
-                    var getter = CreateDelegateForProperty<MunaClient>(property);
-                    var muna = getter!();
-                    return new Embed {
-                        url = muna.client.url,
-                        accessKey = muna.client.accessKey,
-                        tags = attribute.tags
-                    };
-                })
-                .ToArray();
-            return Enumerable.Concat(defaultEmbeds, customEmbeds).ToArray();
+                );
+            var embeds = new List<Embed>(defaultEmbeds);
+            foreach (var property in properties) {
+                var getter = CreateDelegateForProperty<MunaClient>(property);
+                var muna = getter?.Invoke();
+                if (muna == null)
+                    continue;
+                var attribute = property.GetCustomAttribute<EmbedAttribute>()!;
+                embeds.Add(new Embed {
+                    url = muna.client.url,
+                    accessKey = muna.client.accessKey,
+                    tags = attribute.tags
+                });
+            }
+            return embeds.ToArray();
         }
         #endregion
 

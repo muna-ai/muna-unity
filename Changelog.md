@@ -1,5 +1,6 @@
 ## 0.0.60
-*INCOMPLETE*
++ Added support for `Muna.Embed` attribute target disabling embedding by returning `null`.
++ Upgraded to Function C 0.0.53.
 
 ## 0.0.59
 + Fixed JSON error when creating chat completions with `muna.Beta.OpenAI.Chat.Completions.Create` method.

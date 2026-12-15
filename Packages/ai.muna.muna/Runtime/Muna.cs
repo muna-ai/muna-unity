@@ -33,8 +33,13 @@ namespace Muna {
         /// <summary>
         /// Embed predictors at build time to avoid errors due to sandboxing restrictions.
         /// NOTE: This is required to use edge predictors on Android and iOS.
+        /// When applied to a static Muna property, return null to skip embedding its predictors for the current build.
         /// </summary>
-        [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+        [AttributeUsage(
+            AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Property,
+            AllowMultiple = false,
+            Inherited = false
+        )]
         public sealed class EmbedAttribute : Attribute {
 
             internal readonly string[] tags;
